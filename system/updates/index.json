@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "series": "1.x",
+  "releases": [
+    {"version": "1.0.f", "codename": "Halgurd", "type": "base",  "date": "2026-09-26", "requires_iso": true},
+    {"version": "1.1",   "codename": "Zagros",  "type": "minor", "date": "2026-11-12", "requires_iso": false},
+    {"version": "1.2",   "codename": "ZGO",     "type": "minor", "date": "2026-12-20", "requires_iso": false}
+  ]
+}

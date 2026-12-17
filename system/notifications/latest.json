@@ -1,7 +1,7 @@
 {
-  "id": "msg-2026-11-12-v1.1",
-  "title": "Halkurd v1.1 is Now Available!",
-  "body": "We've added full Arabic language support, LibreOffice, and the new halkurd-klc repair tool. Update your system now via terminal!",
+  "id": "msg-2026-12-20-v1.2-zgo",
+  "title": "Halkurd v1.2 (ZGO) is Here!",
+  "body": "Arabic & Kurdish support, easy WiFi, chain-aware updater, ltd catch-up tool, and rollback.",
   "priority": "high",
-  "date": "2026-11-12"
+  "date": "2026-12-20"
 }
