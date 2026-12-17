@@ -2,22 +2,65 @@
   "schema": 2,
   "version": "1.2",
   "codename": "ZGO",
-  "from": ["1.0.f", "1.1"],
+  "from": [
+    "1.0.f",
+    "1.1"
+  ],
   "type": "minor",
   "requires_iso": false,
   "tarball": "halkurd-1.2-patch.tar.gz",
-  "sha256": "bd269c5ceab803fec4cb7612cd4ad6bc39ad81e059c37e8aec6461c189272846",
-  "size": 7466,
+  "sha256": "200e4dffc5fa65fa174e4b05abd04cef390c3d928094dccffabe31abe9b29c7a",
+  "size": 7472,
   "date": "2026-12-20",
   "ops": [
-    {"op": "pkg_install", "packages": ["fonts-noto-core", "fonts-noto-naskh-arabic", "network-manager-gnome"]},
-    {"op": "file_add", "src": "files/halkurd-update",   "dst": "/usr/local/bin/halkurd-update",   "mode": "755"},
-    {"op": "file_add", "src": "files/halkurd-ltd",      "dst": "/usr/local/bin/halkurd-ltd",      "mode": "755"},
-    {"op": "file_add", "src": "files/halkurd-rollback", "dst": "/usr/local/bin/halkurd-rollback", "mode": "755"},
-    {"op": "file_add", "src": "files/halkurd-selftest", "dst": "/usr/local/bin/halkurd-selftest", "mode": "755"},
-    {"op": "file_add", "src": "files/halkurd-net",      "dst": "/usr/local/bin/halkurd-net",      "mode": "755"},
-    {"op": "file_add", "src": "files/update.conf",      "dst": "/etc/halkurd/update.conf",        "mode": "644"},
-    {"op": "script", "path": "scripts/apply-zgo.sh"}
+    {
+      "op": "pkg_install",
+      "packages": [
+        "fonts-noto-core",
+        "fonts-sil-scheherazade",
+        "network-manager-gnome"
+      ]
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-update",
+      "dst": "/usr/local/bin/halkurd-update",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-ltd",
+      "dst": "/usr/local/bin/halkurd-ltd",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-rollback",
+      "dst": "/usr/local/bin/halkurd-rollback",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-selftest",
+      "dst": "/usr/local/bin/halkurd-selftest",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-net",
+      "dst": "/usr/local/bin/halkurd-net",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/update.conf",
+      "dst": "/etc/halkurd/update.conf",
+      "mode": "644"
+    },
+    {
+      "op": "script",
+      "path": "scripts/apply-zgo.sh"
+    }
   ],
   "fallback_script": "install.sh"
 }
