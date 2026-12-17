@@ -9,8 +9,8 @@
   "type": "minor",
   "requires_iso": false,
   "tarball": "halkurd-1.2-patch.tar.gz",
-  "sha256": "200e4dffc5fa65fa174e4b05abd04cef390c3d928094dccffabe31abe9b29c7a",
-  "size": 7472,
+  "sha256": "77e118ba73f37906204c3dfc84f9632d092030bab343cc3fad9f133616ad3872",
+  "size": 7524,
   "date": "2026-12-20",
   "ops": [
     {
