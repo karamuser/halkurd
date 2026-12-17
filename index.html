@@ -21,7 +21,8 @@
                 <img src="assets/logo.png" alt="Halkurd" class="nav-logo">
                 <span>Halkurd</span>
             </a>
-            <ul class="nav-links">
+            <div class="lang-switcher"><button type="button" onclick="setLang('en')">EN</button> <button type="button" onclick="setLang('ar')">AR</button> <button type="button" onclick="setLang('ku')">KU</button></div>
+        <ul class="nav-links">
                 <li><a href="#about">About</a></li>
                 <li><a href="#how-to-use">How to Use</a></li>
                 <li><a href="#download-boot">Download & Boot</a></li>
@@ -85,7 +86,30 @@
         </div>
     </section>
 
-    <!-- HOW TO USE -->
+    <!-- WHAT'S NEW v1.2 (ZGO) -->
+<section id="whats-new" class="section section-highlight">
+    <div class="container">
+        <h2 class="section-title" data-lang="wn_title">Halkurd v1.2 (ZGO) Released</h2>
+        <div class="section-content">
+            <p class="intro" data-lang="wn_intro">Second stable release. Rolling update - no reinstall needed from 1.0.f or 1.1.</p>
+            <h3 data-lang="wn_features_h">What's New</h3>
+            <ul class="features-list">
+                <li data-lang="wn_f1">Arabic and Kurdish support - locales, Arabic fonts, keyboard switching.</li>
+                <li data-lang="wn_f2">Easier WiFi - nm-applet + halkurd-net terminal helper.</li>
+                <li data-lang="wn_f3">New Update System v2.2 - chain-aware, idempotent, SHA256 verified, auto-backup.</li>
+                <li data-lang="wn_f4">halkurd-ltd - fills only missing updates.</li>
+                <li data-lang="wn_f5">halkurd-rollback - restore from backup anytime.</li>
+                <li data-lang="wn_f6">halkurd-selftest - 14-point health check.</li>
+                <li data-lang="wn_f7">Cleaner base - Debian wallpapers removed, APT backports pinning.</li>
+            </ul>
+            <h3 data-lang="wn_update_h">How to Update</h3>
+            <div class="code-block"><pre><code>halkurd-update</code></pre></div>
+            <p data-lang="wn_update_desc">Run it. The system shows v1.2, asks for confirmation, applies safely with a backup.</p>
+        </div>
+    </div>
+</section>
+
+<!-- HOW TO USE -->
     <section id="how-to-use" class="section section-dark">
         <div class="container">
             <h2 class="section-title">How to Use Halkurd</h2>
@@ -241,5 +265,69 @@ sudo dd if=Halkurd-1.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pr
         </div>
     </footer>
 
+<script>
+const TRANSLATIONS = {
+  en: {
+    wn_title: "Halkurd v1.2 (ZGO) Released",
+    wn_intro: "Second stable release. Rolling update - no reinstall needed from 1.0.f or 1.1.",
+    wn_features_h: "What's New",
+    wn_f1: "Arabic and Kurdish support - locales, Arabic fonts, keyboard switching.",
+    wn_f2: "Easier WiFi - nm-applet + halkurd-net terminal helper.",
+    wn_f3: "New Update System v2.2 - chain-aware, idempotent, SHA256 verified, auto-backup.",
+    wn_f4: "halkurd-ltd - fills only missing updates.",
+    wn_f5: "halkurd-rollback - restore from backup anytime.",
+    wn_f6: "halkurd-selftest - 14-point health check.",
+    wn_f7: "Cleaner base - Debian wallpapers removed, APT backports pinning.",
+    wn_update_h: "How to Update",
+    wn_update_desc: "Run it. The system shows v1.2, asks for confirmation, applies safely with a backup."
+  },
+  ar: {
+    wn_title: "صدرت Halkurd v1.2 (ZGO)",
+    wn_intro: "الإصدار المستقر الثاني. تحديث متدرج بدون إعادة تثبيت من 1.0.f أو 1.1.",
+    wn_features_h: "ما الجديد",
+    wn_f1: "دعم العربية والكردية - locales وخطوط عربية وتبديل الكيبورد.",
+    wn_f2: "واي فاي أسهل - nm-applet مع مساعد halkurd-net.",
+    wn_f3: "نظام تحديثات جديد v2.2 - chain-aware و idempotent و SHA256 verified مع نسخ احتياطي تلقائي.",
+    wn_f4: "halkurd-ltd - يعبي التحديثات الناقصة فقط.",
+    wn_f5: "halkurd-rollback - استعادة من النسخة الاحتياطية.",
+    wn_f6: "halkurd-selftest - فحص صحة 14 نقطة.",
+    wn_f7: "قاعدة أنظف - حذف صور ديبيان وتثبيت APT backports pinning.",
+    wn_update_h: "كيف تحدث",
+    wn_update_desc: "شغله. النظام يعرض v1.2 ويسألك للتأكيد ويطبق بأمان مع نسخة احتياطية."
+  },
+  ku: {
+    wn_title: "Halkurd v1.2 (ZGO) بڵاوکرایەوە",
+    wn_intro: "دووەم وەشانی جێگیر. نوێکردنەوەی خۆکار پێویست بە دامەزراندنەوە نییە.",
+    wn_features_h: "چی نوێیە",
+    wn_f1: "پشتگیری عەرەبی و کوردی - locales و فۆنت و گۆڕینی کیبۆرد.",
+    wn_f2: "وایفای ئاسانتر - nm-applet لەگەڵ halkurd-net.",
+    wn_f3: "سیستەمی نوێکردنەوەی نوێ v2.2 - chain-aware و SHA256 verified و backup خۆکار.",
+    wn_f4: "halkurd-ltd - تەنها لەدەستچووەکان پڕدەکاتەوە.",
+    wn_f5: "halkurd-rollback - گەڕاندنەوە لە backup.",
+    wn_f6: "halkurd-selftest - پشکنینی 14 خاڵ.",
+    wn_f7: "بناغەی پاکتر - وێنەکانی Debian سڕانەوە.",
+    wn_update_h: "چۆن نوێ بکەیتەوە",
+    wn_update_desc: "بیخە بە کار. سیستەم v1.2 پیشان دەدات و بە سلامەتی جێبەجێ دەکات."
+  }
+};
+
+function setLang(lang) {
+  if (!TRANSLATIONS[lang]) return;
+  document.querySelectorAll('[data-lang]').forEach(function(el) {
+    var key = el.getAttribute('data-lang');
+    if (TRANSLATIONS[lang][key]) el.innerHTML = TRANSLATIONS[lang][key];
+  });
+  var wn = document.getElementById('whats-new');
+  if (wn) wn.dir = (lang === 'ar' || lang === 'ku') ? 'rtl' : 'ltr';
+  try { localStorage.setItem('halkurd_lang', lang); } catch(e) {}
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    var saved = localStorage.getItem('halkurd_lang');
+    if (saved && TRANSLATIONS[saved]) setLang(saved);
+  } catch(e) {}
+});
+</script>
 </body>
                   </html>
