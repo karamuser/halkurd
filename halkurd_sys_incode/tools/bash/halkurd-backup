@@ -1,0 +1,24 @@
+#!/bin/bash
+GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
+BACKUP_DIR="/var/backups/halkurd"
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+BACKUP_FILE="$BACKUP_DIR/halkurd-backup-$DATE.tar.gz"
+
+echo -e "${GREEN}=== Halkurd System Backup ===${NC}"
+
+# Check if we can write to the backup dir
+if ! mkdir -p "$BACKUP_DIR" 2>/dev/null; then
+    echo -e "${RED}[ERROR] Cannot create backup directory. Run with sudo.${NC}"
+    exit 1
+fi
+
+echo "Compressing /home and /etc/halkurd (this may take a minute)..."
+# Exclude cache to save space
+if tar --exclude='.cache' --exclude='.local/share/Trash' -czf "$BACKUP_FILE" /home /etc/halkurd 2>/dev/null; then
+    SIZE=$(du -sh "$BACKUP_FILE" | cut -f1)
+    echo -e "${GREEN}Backup successful! (Size: $SIZE)${NC}"
+    echo "Saved to: $BACKUP_FILE"
+else
+    echo -e "${RED}[ERROR] Backup failed during compression.${NC}"
+    exit 1
+fi

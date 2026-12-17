@@ -1,0 +1,16 @@
+#!/bin/bash
+GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
+
+if [ "$EUID" -ne 0 ]; then
+  echo -e "${RED}[ERROR] Please run as root (use sudo)${NC}"
+  exit 1
+fi
+
+echo -e "${GREEN}Fixing System Errors...${NC}"
+echo "1. Configuring pending packages..."
+dpkg --configure -a
+echo "2. Fixing broken dependencies..."
+apt --fix-broken install -y
+echo "3. Updating initramfs..."
+update-initramfs -u
+echo -e "${GREEN}System refresh complete!${NC}"

@@ -1,0 +1,8 @@
+#!/bin/bash
+if command -v fastfetch &> /dev/null; then
+    fastfetch --logo /etc/skel/.config/fastfetch/halkurd-logo.txt
+elif command -v neofetch &> /dev/null; then
+    neofetch --source /etc/skel/.config/neofetch/halkurd-logo.txt --colors 2 2 2 2 2 2
+else
+    echo "Halkurd Linux - You need to install 'fastfetch' or 'neofetch' to use this command."
+fi

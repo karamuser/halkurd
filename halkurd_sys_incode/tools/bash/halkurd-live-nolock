@@ -1,0 +1,9 @@
+#!/bin/bash
+xset s off
+xset -dpms
+xset s noblank
+killall light-locker 2>/dev/null
+killall xscreensaver 2>/dev/null
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled -s false 2>/dev/null
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/lock-screen-sleep -s false 2>/dev/null
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/lock-screen-suspend-hibernate -s false 2>/dev/null

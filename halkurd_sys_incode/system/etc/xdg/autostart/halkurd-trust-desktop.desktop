@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Halkurd Trust Desktop
+Exec=/usr/local/bin/halkurd-trust-desktop
+Terminal=false
+NoDisplay=true

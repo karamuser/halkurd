@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Halkurd Live NoLock
+Exec=/usr/local/bin/halkurd-live-nolock
+X-GNOME-Autostart-enabled=true

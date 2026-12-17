@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Halkurd Setup
+Exec=/usr/local/bin/halkurd-setup
+Terminal=false
+NoDisplay=true
+OnlyShowIn=XFCE;

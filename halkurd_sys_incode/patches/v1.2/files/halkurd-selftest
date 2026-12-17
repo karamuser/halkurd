@@ -1,0 +1,43 @@
+#!/bin/bash
+# halkurd-selftest — Verify Halkurd system health
+
+set -u
+
+GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; NC='\033[0m'
+PASS=0; FAIL=0
+
+check() {
+    local name="$1" cmd="$2"
+    if eval "$cmd" >/dev/null 2>&1; then
+        echo -e "${GREEN}[PASS]${NC} $name"
+        PASS=$((PASS+1))
+    else
+        echo -e "${RED}[FAIL]${NC} $name"
+        FAIL=$((FAIL+1))
+    fi
+}
+
+echo "=== Halkurd Self-Test ==="
+echo ""
+
+check "version file exists" "[ -f /etc/halkurd/version ]"
+echo "  Version: $(cat /etc/halkurd/version 2>/dev/null || echo 'MISSING')"
+
+check "halkurd-update" "[ -x /usr/local/bin/halkurd-update ]"
+check "halkurd-ltd" "[ -x /usr/local/bin/halkurd-ltd ]"
+check "halkurd-rollback" "[ -x /usr/local/bin/halkurd-rollback ]"
+check "halkurd-selftest" "[ -x /usr/local/bin/halkurd-selftest ]"
+check "halkurd-net" "[ -x /usr/local/bin/halkurd-net ]"
+check "halkurd-notify" "[ -x /usr/local/bin/halkurd-notify ]"
+check "halkurd-klc" "[ -x /usr/local/bin/halkurd-klc ]"
+
+check "update.conf" "[ -f /etc/halkurd/update.conf ]"
+check "ar_IQ locale" "locale -a | grep -q '^ar_IQ'"
+check "nm-applet installed" "command -v nm-applet"
+check "Arabic font (Noto)" "fc-list | grep -qi 'noto.*arab'"
+check "nm-applet autostart" "[ -f /etc/xdg/autostart/nm-applet.desktop ]"
+check "backports pin" "[ -f /etc/apt/preferences.d/halkurd-backports ]"
+
+echo ""
+echo "=== Result: $PASS passed, $FAIL failed ==="
+[ "$FAIL" -eq 0 ] && exit 0 || exit 1

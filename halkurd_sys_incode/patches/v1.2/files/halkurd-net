@@ -1,0 +1,46 @@
+#!/bin/bash
+# halkurd-net — Simple WiFi helper for terminal users
+# Uses nmcli (from network-manager-gnome) under the hood
+
+if ! command -v nmcli &>/dev/null; then
+    echo "nmcli not found. Install network-manager-gnome first."
+    exit 1
+fi
+
+if [ "$EUID" -ne 0 ]; then
+    exec sudo bash "$0" "$@"
+fi
+
+while true; do
+    echo ""
+    echo "=== Halkurd Net ==="
+    echo "1) List WiFi networks"
+    echo "2) Connect to WiFi"
+    echo "3) Show current status"
+    echo "4) Toggle networking on/off"
+    echo "q) Quit"
+    read -p "Choice: " c
+    case "$c" in
+        1) nmcli dev wifi list ;;
+        2)
+            read -p "SSID: " ssid
+            read -sp "Password (blank for open): " pass
+            echo
+            if [ -z "$pass" ]; then
+                nmcli dev wifi connect "$ssid"
+            else
+                nmcli dev wifi connect "$ssid" password "$pass"
+            fi
+            ;;
+        3) nmcli dev status; echo "---"; nmcli con show --active ;;
+        4)
+            if nmcli networking | grep -q "enabled"; then
+                nmcli networking off
+            else
+                nmcli networking on
+            fi
+            ;;
+        q|Q) exit 0 ;;
+        *) echo "Invalid choice" ;;
+    esac
+done

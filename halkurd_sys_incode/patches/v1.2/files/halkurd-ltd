@@ -1,0 +1,151 @@
+#!/bin/bash
+# halkurd-ltd — Last To Date
+# Single job: fill in missed/missing patch pieces
+# Skips files that already exist with same hash, skips installed packages.
+
+SELF=$(readlink -f "$0" 2>/dev/null || echo "$0")
+if [ "$EUID" -ne 0 ]; then
+    exec sudo bash "$SELF" "$@"
+fi
+
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
+
+REPO_BASE="https://raw.githubusercontent.com/karamuser/halkurd/main/system/updates"
+VERSION_FILE="/etc/halkurd/version"
+
+TEMP_ROOT=$(mktemp -d /tmp/halkurd-ltd.XXXXXX)
+trap 'rm -rf "$TEMP_ROOT"' EXIT
+
+log()  { echo -e "${GREEN}[LTD]${NC} $*"; }
+warn() { echo -e "${YELLOW}[LTD]${NC} $*"; }
+err()  { echo -e "${RED}[LTD]${NC} $*"; }
+
+version_gt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+valid_version() { [[ "$1" =~ ^[0-9a-zA-Z._-]+$ ]]; }
+
+jget() {
+    python3 - "$1" "$2" <<'PYEOF'
+import json, sys
+try:
+    with open(sys.argv[1]) as f: data = json.load(f)
+except Exception as e:
+    sys.stderr.write(f"JSON error: {e}\n"); sys.exit(1)
+try: exec(sys.argv[2])
+except Exception as e:
+    sys.stderr.write(f"Query error: {e}\n"); sys.exit(1)
+PYEOF
+}
+
+fetch() { curl -fsSL --max-time 60 --retry 3 --retry-delay 2 -o "$2" "$1"; }
+get_current() { [ -f "$VERSION_FILE" ] && tr -d '\n' < "$VERSION_FILE" || echo "1.0.f"; }
+
+needs_file() {
+    local src="$1" dst="$2"
+    [ ! -f "$dst" ] && return 0
+    local h1 h2
+    h1=$(sha256sum "$src" 2>/dev/null | awk '{print $1}')
+    h2=$(sha256sum "$dst" 2>/dev/null | awk '{print $1}')
+    [ "$h1" != "$h2" ]
+}
+
+main() {
+    log "=== Halkurd LTD (Last To Date) ==="
+    local current; current=$(get_current)
+    log "Current: $current"
+
+    local index="$TEMP_ROOT/index.json"
+    fetch "$REPO_BASE/index.json" "$index" || { err "index fetch failed"; exit 1; }
+
+    local releases
+    releases=$(jget "$index" "print('\n'.join(r.get('version','') for r in data.get('releases',[])))")
+    [ -z "$releases" ] && { err "index empty"; exit 1; }
+
+    local missed=""
+    while IFS= read -r v; do
+        [ -z "$v" ] && continue
+        valid_version "$v" || continue
+        version_gt "$v" "$current" && missed="$missed $v"
+    done <<< "$releases"
+
+    missed=$(echo "$missed" | tr ' ' '\n' | grep -v '^$' | sort -V | tr '\n' ' ' | xargs 2>/dev/null || true)
+
+    if [ -z "$missed" ]; then
+        log "No missed updates."
+        exit 0
+    fi
+
+    log "Missed: $missed"
+
+    for v in $missed; do
+        local type iso
+        type=$(jget "$index" "print(next((r.get('type','minor') for r in data.get('releases',[]) if r.get('version')=='$v'), 'minor'))")
+        iso=$(jget "$index" "print(str(next((r.get('requires_iso', False) for r in data.get('releases',[]) if r.get('version')=='$v'), False)).lower())")
+        if [ "$type" = "major" ] || [ "$iso" = "true" ]; then
+            warn "Skip $v (needs ISO)"
+            continue
+        fi
+
+        local mdir="$TEMP_ROOT/v$v"
+        mkdir -p "$mdir"
+        fetch "$REPO_BASE/v$v/manifest.json" "$mdir/manifest.json" || { err "manifest v$v failed"; continue; }
+
+        local tarball sha
+        tarball=$(jget "$mdir/manifest.json" "print(data.get('tarball',''))")
+        [ -z "$tarball" ] && tarball="halkurd-${v}-patch.tar.gz"
+        sha=$(jget "$mdir/manifest.json" "print(data.get('sha256',''))")
+
+        fetch "$REPO_BASE/v$v/$tarball" "$mdir/$tarball" || { err "download v$v failed"; continue; }
+
+        if [ -n "$sha" ]; then
+            local actual; actual=$(sha256sum "$mdir/$tarball" | awk '{print $1}')
+            [ "$actual" != "$sha" ] && { err "SHA mismatch v$v"; continue; }
+        fi
+
+        local xdir="$mdir/x"
+        mkdir -p "$xdir"
+        tar -xzf "$mdir/$tarball" -C "$xdir" --no-same-owner || { err "extract v$v failed"; continue; }
+
+        local ops; ops=$(jget "$mdir/manifest.json" "print(len(data.get('ops',[])))")
+        local i=0
+        while [ "$i" -lt "$ops" ]; do
+            local op; op=$(jget "$mdir/manifest.json" "print(data['ops'][$i].get('op',''))")
+            case "$op" in
+                pkg_install)
+                    local pkgs; pkgs=$(jget "$mdir/manifest.json" "print(' '.join(data['ops'][$i].get('packages',[])))")
+                    if [ -n "$pkgs" ]; then
+                        log "v$v pkg_install: $pkgs"
+                        DEBIAN_FRONTEND=noninteractive apt-get install -y $pkgs || err "pkg install failed"
+                    fi
+                    ;;
+                file_add)
+                    local src dst mode
+                    src=$(jget "$mdir/manifest.json" "print(data['ops'][$i].get('src',''))")
+                    dst=$(jget "$mdir/manifest.json" "print(data['ops'][$i].get('dst',''))")
+                    mode=$(jget "$mdir/manifest.json" "print(data['ops'][$i].get('mode','644'))")
+                    [ -z "$mode" ] && mode="644"
+                    if [ -z "$src" ] || [ -z "$dst" ]; then i=$((i+1)); continue; fi
+                    case "$dst" in *..*) warn "unsafe dst"; i=$((i+1)); continue ;; esac
+                    if [ -f "$xdir/$src" ] && needs_file "$xdir/$src" "$dst"; then
+                        mkdir -p "$(dirname "$dst")"
+                        cp "$xdir/$src" "$dst"
+                        chmod "$mode" "$dst"
+                        log "v$v file_add: $dst"
+                    else
+                        log "v$v file_add skip: $dst (already same)"
+                    fi
+                    ;;
+                *)
+                    # LTD skips scripts/removals — it only fills gaps
+                    ;;
+            esac
+            i=$((i+1))
+        done
+
+        echo "$v" > "$VERSION_FILE"
+        log "Version -> $v"
+    done
+
+    log "=== LTD complete ==="
+}
+
+main "$@"

@@ -1,0 +1,13 @@
+#!/bin/bash
+GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
+
+if [ "$EUID" -ne 0 ]; then
+  echo -e "${RED}[ERROR] Please run as root (use sudo)${NC}"
+  exit 1
+fi
+
+echo -e "${GREEN}Refreshing Halkurd Packages...${NC}"
+apt update || { echo -e "${RED}[ERROR] apt update failed.${NC}"; exit 1; }
+apt autoremove -y
+apt clean
+echo -e "${GREEN}Package refresh complete!${NC}"

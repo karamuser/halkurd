@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Halkurd Welcome
+Exec=/usr/local/bin/halkurd-welcome
+Icon=/usr/share/pixmaps/helkurd-logo.svg
+Terminal=false
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,67 @@
+#!/bin/bash
+GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
+REPO_URL="https://raw.githubusercontent.com/karamuser/halkurd/main/system/updates"
+
+echo -e "${GREEN}=== Halkurd System Updater ===${NC}"
+
+# 1. Check Internet
+if ! ping -c 1 github.com &> /dev/null; then
+    echo -e "${RED}[ERROR] No internet connection.${NC}"
+    exit 1
+fi
+
+CURRENT_VERSION=$(cat /etc/halkurd/version 2>/dev/null || echo "1.0.f")
+echo "Current version: $CURRENT_VERSION"
+
+# 2. Fetch latest version
+LATEST_JSON=$(curl -s --max-time 10 "$REPO_URL/latest.json")
+if [ -z "$LATEST_JSON" ]; then
+    echo -e "${RED}[ERROR] Could not connect to update server.${NC}"
+    exit 1
+fi
+
+LATEST_SIDE=$(echo "$LATEST_JSON" | grep -oP '(?<="latest_side": ")[^"]*')
+if [ -z "$LATEST_SIDE" ]; then
+    echo -e "${RED}[ERROR] Malformed update data received.${NC}"
+    exit 1
+fi
+
+if [ "$LATEST_SIDE" == "$CURRENT_VERSION" ]; then
+    echo -e "${GREEN}System is up to date.${NC}"
+    exit 0
+fi
+
+# 3. Prompt user
+echo -e "${GREEN}New update available: v$LATEST_SIDE${NC}"
+read -p "Do you want to download and install it? (y/n): " answer
+if [ "$answer" != "y" ]; then exit 0; fi
+
+TEMP_DIR=$(mktemp -d) && cd "$TEMP_DIR" || exit 1
+
+# 4. Download
+echo "Downloading update..."
+if ! curl -LO --max-time 60 "$REPO_URL/v${LATEST_SIDE}/halkurd-${LATEST_SIDE}-patch.tar.gz" || \
+   ! curl -LO --max-time 30 "$REPO_URL/v${LATEST_SIDE}/manifest.json"; then
+    echo -e "${RED}[ERROR] Download failed.${NC}"
+    rm -rf "$TEMP_DIR"; exit 1
+fi
+
+# 5. Verify SHA256
+EXPECTED_SHA=$(grep -oP '(?<="sha256": ")[^"]*' manifest.json)
+ACTUAL_SHA=$(sha256sum "halkurd-${LATEST_SIDE}-patch.tar.gz" | awk '{print $1}')
+
+if [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+    echo -e "${RED}[ERROR] Checksum mismatch. File is corrupted or tampered.${NC}"
+    rm -rf "$TEMP_DIR"; exit 1
+fi
+
+# 6. Install
+echo "Extracting and installing..."
+tar -xzf "halkurd-${LATEST_SIDE}-patch.tar.gz"
+if [ -f "install.sh" ]; then
+    sudo bash install.sh || { echo -e "${RED}[ERROR] Installation script failed.${NC}"; exit 1; }
+fi
+
+echo "$LATEST_SIDE" | sudo tee /etc/halkurd/version > /dev/null
+echo -e "${GREEN}Update to v$LATEST_SIDE completed successfully!${NC}"
+cd ~ && rm -rf "$TEMP_DIR"

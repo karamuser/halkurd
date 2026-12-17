@@ -1,0 +1,50 @@
+#!/bin/bash
+# halkurd-rollback — Restore system from a saved backup
+# Usage: halkurd-rollback <version>
+
+if [ "$EUID" -ne 0 ]; then
+    exec sudo bash "$0" "$@"
+fi
+
+GREEN='\033[0;32m'; RED='\033[0;31m'; NC='\033[0m'
+BACKUP_ROOT="/var/backups/halkurd/patches"
+
+if [ ! -d "$BACKUP_ROOT" ]; then
+    echo -e "${RED}No backups directory found.${NC}"
+    exit 1
+fi
+
+if [ $# -eq 0 ]; then
+    echo "Available backups:"
+    ls -1 "$BACKUP_ROOT" 2>/dev/null | sort -V
+    echo ""
+    echo "Usage: halkurd-rollback <version>"
+    exit 0
+fi
+
+TARGET="$1"
+BDIR="$BACKUP_ROOT/$TARGET"
+
+if [ ! -d "$BDIR" ]; then
+    echo -e "${RED}No backup for version: $TARGET${NC}"
+    exit 1
+fi
+
+echo -e "${GREEN}Rolling back from backup of v$TARGET...${NC}"
+
+if [ -f "$BDIR/version.bak" ]; then
+    cp "$BDIR/version.bak" /etc/halkurd/version
+    echo "Version restored: $(cat /etc/halkurd/version)"
+fi
+
+if [ -f "$BDIR/etc-halkurd.tar.gz" ]; then
+    tar -xzf "$BDIR/etc-halkurd.tar.gz" -C / && echo "/etc/halkurd restored"
+fi
+
+if [ -f "$BDIR/packages.selection" ]; then
+    dpkg --set-selections < "$BDIR/packages.selection"
+    DEBIAN_FRONTEND=noninteractive apt-get dselect-upgrade -y
+    echo "Packages restored from selection"
+fi
+
+echo -e "${GREEN}Rollback complete. Reboot recommended.${NC}"

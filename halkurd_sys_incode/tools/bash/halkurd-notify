@@ -1,0 +1,22 @@
+#!/bin/bash
+REPO_URL="https://raw.githubusercontent.com/karamuser/halkurd/main/system/notifications"
+STATE_DIR="$HOME/.local/share/halkurd"
+STATE_FILE="$STATE_DIR/last_notification"
+
+mkdir -p "$STATE_DIR"
+
+LATEST_JSON=$(curl -s --max-time 10 "$REPO_URL/latest.json")
+if [ -z "$LATEST_JSON" ]; then exit 0; fi
+
+LATEST_ID=$(echo "$LATEST_JSON" | grep -oP '(?<="id": ")[^"]*')
+TITLE=$(echo "$LATEST_JSON" | grep -oP '(?<="title": ")[^"]*')
+BODY=$(echo "$LATEST_JSON" | grep -oP '(?<="body": ")[^"]*')
+
+if [ -z "$LATEST_ID" ] || [ -z "$TITLE" ]; then exit 0; fi
+
+LAST_ID=$(cat "$STATE_FILE" 2>/dev/null || echo "")
+
+if [ "$LATEST_ID" != "$LAST_ID" ]; then
+    notify-send "$TITLE" "$BODY" -i "halkurd"
+    echo "$LATEST_ID" > "$STATE_FILE"
+fi

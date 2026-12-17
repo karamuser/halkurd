@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Halkurd First Run
+Exec=/usr/local/bin/halkurd-first-run.sh
+X-GNOME-Autostart-enabled=true
