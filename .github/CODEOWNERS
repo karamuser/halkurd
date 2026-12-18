@@ -1,0 +1,12 @@
+# Default owner for everything
+* @karamuser
+
+# Update system
+/system/updates/ @karamuser
+/halkurd_sys_incode/tools/bash/halkurd-update @karamuser
+/halkurd_sys_incode/tools/bash/halkurd-ltd @karamuser
+/halkurd_sys_incode/tools/bash/halkurd-rollback @karamuser
+
+# Security
+/SECURITY.md @karamuser
+
