@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "version": "1.2.1",
+  "codename": "ZGO-Sec",
+  "from": ["1.2"],
+  "type": "minor",
+  "requires_iso": false,
+  "tarball": "halkurd-1.2.1-patch.tar.gz",
+  "sha256": "7bd00ce5f9c04575fd454e881d8b39ed5caf077a07e6c442ebdb9903cf079469",
+  "size": 0,
+  "date": "2026-12-19",
+  "ops": [
+    {"op": "pkg_install", "packages": ["gnupg"]},
+    {"op": "file_add", "src": "files/halkurd.asc",      "dst": "/etc/halkurd/halkurd.asc",       "mode": "644"},
+    {"op": "file_add", "src": "files/halkurd-update",   "dst": "/usr/local/bin/halkurd-update",  "mode": "755"}
+  ],
+  "fallback_script": "install.sh"
+}
+

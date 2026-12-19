@@ -1,7 +1,8 @@
 {
-  "id": "msg-2026-12-20-v1.2-zgo",
-  "title": "Halkurd v1.2 (ZGO) is Here!",
-  "body": "Arabic & Kurdish support, easy WiFi, chain-aware updater, ltd catch-up tool, and rollback.",
+  "id": "msg-2026-12-19-v1.2.1-gpg",
+  "title": "Halkurd v1.2.1 — Security Update",
+  "body": "GPG signature verification is now enforced for all updates. Update now: halkurd-update",
   "priority": "high",
-  "date": "2026-12-20"
+  "date": "2026-12-19"
 }
+
