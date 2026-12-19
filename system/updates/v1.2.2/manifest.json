@@ -1,0 +1,83 @@
+{
+  "schema": 2,
+  "version": "1.2.2",
+  "codename": "ZGO-Consolidated",
+  "from": [
+    "1.0.f",
+    "1.1",
+    "1.2",
+    "1.2.1"
+  ],
+  "type": "minor",
+  "requires_iso": false,
+  "tarball": "halkurd-1.2.2-patch.tar.gz",
+  "sha256": "cbacb0f844366b06dd00d97b2e41e2375cab7307eed4f8090eb3f8dc4caee262",
+  "size": 357527,
+  "date": "2026-12-20",
+  "ops": [
+    {
+      "op": "pkg_install",
+      "packages": [
+        "fonts-noto-core",
+        "fonts-sil-sheherazade",
+        "network-manager-gnome",
+        "gnupg",
+        "libreoffice",
+        "build-essential"
+      ]
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-update",
+      "dst": "/usr/local/bin/halkurd-update",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-ltd",
+      "dst": "/usr/local/bin/halkurd-ltd",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-rollback",
+      "dst": "/usr/local/bin/halkurd-rollback",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-selftest",
+      "dst": "/usr/local/bin/halkurd-selftest",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-net",
+      "dst": "/usr/local/bin/halkurd-net",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd-klc",
+      "dst": "/usr/local/bin/halkurd-klc",
+      "mode": "755"
+    },
+    {
+      "op": "file_add",
+      "src": "files/update.conf",
+      "dst": "/etc/halkurd/update.conf",
+      "mode": "644"
+    },
+    {
+      "op": "file_add",
+      "src": "files/halkurd.asc",
+      "dst": "/etc/halkurd/halkurd.asc",
+      "mode": "644"
+    },
+    {
+      "op": "script",
+      "path": "scripts/apply-zgo.sh"
+    }
+  ],
+  "fallback_script": "install.sh"
+}

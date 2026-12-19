@@ -1,8 +1,8 @@
 {
-  "id": "msg-2026-12-19-v1.2.1-gpg",
-  "title": "Halkurd v1.2.1 — Security Update",
-  "body": "GPG signature verification is now enforced for all updates. Update now: halkurd-update",
+  "id": "msg-2026-12-20-v1.2.2-consolidated",
+  "title": "Halkurd v1.2.2 — Consolidated Update",
+  "body": "One update contains everything: LibreOffice, KLC, fonts, WiFi tools, chain-aware + GPG updater. Run: halkurd-update",
   "priority": "high",
-  "date": "2026-12-19"
+  "date": "2026-12-20"
 }
 

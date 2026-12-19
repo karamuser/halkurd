@@ -1,7 +1,8 @@
 {
-  "latest_side": "1.2.1",
+  "latest_side": "1.2.2",
   "latest_full": "1.0",
   "min_supported": "1.0",
-  "message": "Halkurd 1.2.1: GPG signature verification for updates"
+  "message": "Halkurd 1.2.2: Consolidated catch-up (all v1.1+v1.2+v1.2.1 content + GPG)"
 }
+
 
